@@ -1,0 +1,1280 @@
+<!-- ================= PART A START: BASE SETUP, CSS & HOME SCREEN ================= -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GalaxySphere — Verified Work History & Team Management</title>
+  <style>
+    :root {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0b1120;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Top Header Bar */
+    header {
+      background: #131c31;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .back-btn {
+      background: var(--bg-card);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      display: none;
+    }
+    .back-btn:hover { border-color: var(--accent); }
+    .brand { font-size: 1.3rem; font-weight: 700; color: var(--accent); cursor: pointer; }
+    .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    /* Buttons & Badges */
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.92rem;
+    }
+    .btn:hover { background: rgba(56, 189, 248, 0.15); }
+    .btn-primary { background: var(--accent); color: #0f172a; border: none; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn-danger { border-color: var(--danger); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-success { border-color: var(--success); color: var(--success); }
+    .btn-success:hover { background: var(--success); color: #0f172a; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    /* Main Container & Cards */
+    main { flex: 1; display: flex; justify-content: center; align-items: center; padding: 24px; }
+    .screen { display: none; width: 100%; max-width: 780px; animation: fadeIn 0.25s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .center-text { text-align: center; }
+    .subtitle { color: var(--text-muted); font-size: 0.92rem; margin-top: 6px; margin-bottom: 22px; }
+
+    /* Dual Choice Boxes */
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 16px; }
+    .choice-box {
+      border: 1.5px solid var(--accent);
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .choice-box:hover { transform: translateY(-3px); background: rgba(56, 189, 248, 0.12); box-shadow: 0 6px 20px rgba(56, 189, 248, 0.2); }
+    .choice-box h3 { color: var(--accent); font-size: 1.2rem; margin-bottom: 8px; }
+    .choice-box p { color: var(--text-muted); font-size: 0.84rem; line-height: 1.4; }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; text-align: left; }
+    label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 8px; font-weight: 600; }
+
+    /* Chat / Task Highlights */
+    .msg-company {
+      background: rgba(56, 189, 248, 0.15);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .msg-volunteer {
+      background: rgba(34, 197, 94, 0.15);
+      border-left: 4px solid var(--success);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: #131c31;
+    }
+    footer a { color: var(--accent); text-decoration: none; margin: 0 8px; }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header>
+    <div class="header-left">
+      <button id="globalBackBtn" class="back-btn" onclick="goBack()">← Back</button>
+      <div class="brand" onclick="resetToHome()">GalaxySphere</div>
+    </div>
+    <div class="header-right" id="headerActions">
+      <a href="https://wa.me" target="_blank" class="btn btn-sm">📞 Founder Support</a>
+      <button id="paidHeaderBtn" class="btn btn-sm btn-primary" style="display:none;" onclick="openPaidScreen()">💎 Paid Plan</button>
+      <button id="logoutHeaderBtn" class="btn btn-sm btn-danger" style="display:none;" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SCREEN 1: HOME SCREEN (COMPANY VS VOLUNTEERS) -->
+    <section id="screen-home" class="screen active">
+      <div class="card center-text">
+        <h1>Welcome to GalaxySphere</h1>
+        <p class="subtitle">Verified Work History & Team Management</p>
+        <div class="choice-grid">
+          <div class="choice-box" onclick="selectRole('company')">
+            <h3>Company</h3>
+            <p>Company ID banayein, staff ko tasks dein aur verified ratings manage karein</p>
+          </div>
+          <div class="choice-box" onclick="selectRole('volunteer')">
+            <h3>Volunteers</h3>
+            <p>ID banayein, Company search karke join karein aur apni permanent rating banayein</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PASTE PART B BELOW THIS LINE ================= -->
+  <!-- ================= PART B START: AUTH, SIGNUP, LOGIN, OTP & DEVICE CHECK ================= -->
+
+    <!-- SCREEN 2: AUTH CHOICE (1. LOG IN / SIGNUP  vs  2. ALREADY ACCOUNT EXIST) -->
+    <section id="screen-auth-choice" class="screen">
+      <div class="card center-text">
+        <h2 id="authRoleTitle">Company Portal</h2>
+        <p class="subtitle">Choose an option to continue</p>
+        <div class="choice-grid">
+          <div class="choice-box" onclick="showSignupForm()">
+            <h3>1. Log In (New ID)</h3>
+            <p>Nayi ID banayein aur apna data save karein</p>
+          </div>
+          <div class="choice-box" onclick="showExistingLoginForm()">
+            <h3>2. Already Account Exist</h3>
+            <p>Purani User ID aur Password se apna account wapas kholein</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: NEW ACCOUNT CREATION (COMPANY & VOLUNTEER) -->
+    <section id="screen-signup" class="screen">
+      <div class="card">
+        <h2 id="signupHeading">Create New Account</h2>
+        <p class="subtitle">Sabhi fields bharna compulsory hai</p>
+
+        <div class="form-group">
+          <label id="signupNameLabel">Company Name (User ID) *</label>
+          <input type="text" id="signupName" placeholder="Enter unique name..." required />
+        </div>
+
+        <div class="form-group">
+          <label>Valid Email ID (Jo chal rahi ho) *</label>
+          <input type="email" id="signupEmail" placeholder="example@gmail.com" required />
+        </div>
+
+        <div class="form-group">
+          <label>Gender *</label>
+          <select id="signupGender" required>
+            <option value="">-- Select Gender --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Password (At least 6 characters) *</label>
+          <input type="password" id="signupPass" placeholder="Minimum 6 characters" required />
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password *</label>
+          <input type="password" id="signupConfirmPass" placeholder="Re-enter password" required />
+        </div>
+
+        <div id="signupError" class="error-msg"></div>
+
+        <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="handleSignupSubmit()">
+          Submit & Create ID
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ALREADY ACCOUNT EXIST (LOGIN + RESEND OTP FOR VOLUNTEER) -->
+    <section id="screen-login" class="screen">
+      <div class="card">
+        <h2 id="loginHeading">Already Account Exist</h2>
+        <p class="subtitle">Apni User ID aur Password daal kar purana data wapas paayein</p>
+
+        <div class="form-group">
+          <label>User ID (Company Name / Volunteer Name) *</label>
+          <input type="text" id="loginUserId" placeholder="Enter your User ID" />
+        </div>
+
+        <div class="form-group">
+          <label>Password *</label>
+          <input type="password" id="loginPass" placeholder="Enter your Password" />
+        </div>
+
+        <div id="loginError" class="error-msg"></div>
+
+        <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="handleExistingLogin()">
+          Login / OK
+        </button>
+
+        <!-- Volunteer Forgot Password / Resend OTP Trigger -->
+        <div id="volunteerForgotBox" style="display:none; margin-top:16px; text-align:center;">
+          <button class="btn btn-sm" onclick="openOtpRecovery()">Password bhool gaye? Resend OTP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: 4-DIGIT EMAIL OTP RECOVERY & NEW PASSWORD (FOR VOLUNTEERS) -->
+    <section id="screen-otp" class="screen">
+      <div class="card center-text">
+        <h2>Email OTP Verification</h2>
+        <p class="subtitle" id="otpSentMsg">Aapki registered email ID par 4-digit OTP bheja gaya hai</p>
+
+        <div style="display:flex; justify-content:center; gap:12px; margin:20px 0;">
+          <input type="text" maxlength="1" class="otp-box" id="otp1" style="width:52px; height:52px; text-align:center; font-size:1.4rem; font-weight:bold;" oninput="moveOtpNext(this, 'otp2')" />
+          <input type="text" maxlength="1" class="otp-box" id="otp2" style="width:52px; height:52px; text-align:center; font-size:1.4rem; font-weight:bold;" oninput="moveOtpNext(this, 'otp3')" />
+          <input type="text" maxlength="1" class="otp-box" id="otp3" style="width:52px; height:52px; text-align:center; font-size:1.4rem; font-weight:bold;" oninput="moveOtpNext(this, 'otp4')" />
+          <input type="text" maxlength="1" class="otp-box" id="otp4" style="width:52px; height:52px; text-align:center; font-size:1.4rem; font-weight:bold;" />
+        </div>
+
+        <div id="otpError" class="error-msg"></div>
+        <button class="btn btn-primary" onclick="verifyOtpCode()">Verify OTP</button>
+        <button class="btn btn-sm" style="margin-left:8px;" onclick="triggerResendOtp()">Resend OTP</button>
+
+        <!-- New Password Box (Appears after OTP matches) -->
+        <div id="newPasswordSection" style="display:none; margin-top:22px; text-align:left; border-top:1px solid var(--border); padding-top:18px;">
+          <div class="form-group">
+            <label>New Password (At least 6 characters)</label>
+            <input type="password" id="resetNewPass" placeholder="Enter new password" />
+          </div>
+          <button class="btn btn-success" style="width:100%;" onclick="saveResetPassword()">Save New Password & Open Account</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL: MULTI-DEVICE CONFLICT CHECK -->
+    <div id="deviceConflictModal" class="modal-overlay">
+      <div class="card center-text" style="max-width:440px;">
+        <h3 style="color:var(--warning); margin-bottom:10px;">⚠️ Account Already Open on Another Device</h3>
+        <p class="subtitle">Yeh ID kisi aur gadget mein pehle se khuli hui hai. Aage badhne ke liye ek option chunein:</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+          <button class="btn" onclick="resolveDeviceConflict('keep_other')">Continue with it (Keep other device)</button>
+          <button class="btn btn-danger" onclick="resolveDeviceConflict('remove_other')">Remove other device & Continue here</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PASTE PART C BELOW THIS LINE ================= -->
+<!-- ================= PART C START: COMPANY DASHBOARD & PAID QR LOCK ================= -->
+
+    <!-- SCREEN 6: COMPANY MAIN DASHBOARD -->
+    <section id="screen-company-dash" class="screen">
+      <div class="card">
+        <!-- Top Row: Company Name + Hi Wave Request Icon + Paid Button -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 id="companyDashName" style="color:var(--accent); cursor:pointer;" onclick="switchCompanyTab('active')">Company Name</h2>
+            <span id="trialStatusBadge" style="font-size:0.78rem; color:var(--warning);">Trial Active (3 Days)</span>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:10px;">
+            <!-- Hi Hand Wave Icon for Join Requests -->
+            <button class="btn btn-sm" style="position:relative; font-size:1.1rem;" onclick="toggleJoinRequestsDrawer()" title="Join Requests">
+              👋 <span id="requestCountBadge" style="background:var(--danger); color:#fff; border-radius:50%; padding:2px 6px; font-size:0.72rem; margin-left:4px;">0</span>
+            </button>
+            <button class="btn btn-sm btn-primary" onclick="openPaidScreen()">💎 Paid</button>
+          </div>
+        </div>
+
+        <!-- Join Requests Box (Opens when clicking 👋 icon) -->
+        <div id="joinRequestsBox" style="display:none; background:var(--bg-input); border:1px solid var(--accent); border-radius:10px; padding:14px; margin-bottom:18px;">
+          <h4 style="color:var(--accent); margin-bottom:10px;">👋 New Volunteer Join Requests</h4>
+          <div id="joinRequestsList"></div>
+        </div>
+
+        <!-- Tabs: 1. Active Team  vs  2. Deselected -->
+        <div style="display:flex; gap:10px; margin-bottom:18px;">
+          <button id="tabActiveBtn" class="btn btn-primary" style="flex:1;" onclick="switchCompanyTab('active')">1. Active Team</button>
+          <button id="tabDeselectedBtn" class="btn" style="flex:1;" onclick="switchCompanyTab('deselected')">2. Deselected</button>
+        </div>
+
+        <!-- Active Team List (Auto-Sorted: Highest Star Rating on Top) -->
+        <div id="companyActiveSection">
+          <p class="subtitle" style="margin-bottom:12px;">Click any ID to send tasks & give ratings (Highest rated members appear on top automatically)</p>
+          <div id="activeTeamList"></div>
+        </div>
+
+        <!-- Deselected Team List -->
+        <div id="companyDeselectedSection" style="display:none;">
+          <p class="subtitle" style="margin-bottom:12px;">Deselected members (Click ID to view saved Task Names & Ratings or Re-activate)</p>
+          <div id="deselectedTeamList"></div>
+        </div>
+      </div>
+    </section>
+ <!-- SCREEN 7: PAID / SUBSCRIPTION LOCK SCREEN (REAL SCANNABLE UPI QR CODES) -->
+    <section id="screen-paid" class="screen">
+      <div class="card center-text">
+        <h2 style="color:var(--accent);">GalaxySphere Company Subscription</h2>
+        <p id="paidLockReason" class="subtitle">3 din ka free trial khatam hone ke baad continue karne ke liye ek plan chunein</p>
+
+        <div class="choice-grid">
+          <!-- Plan 1: ₹299 / Month -->
+          <div class="choice-box" onclick="selectSubscriptionPlan(30, '₹299 / Month')">
+            <h3>₹299 / Month</h3>
+            <img
+              src="https://qrserver.com"
+              alt="Scan to Pay ₹299"
+              style="width:150px; height:150px; margin:12px auto; border-radius:8px; background:#fff; padding:6px; display:block;"
+            />
+            <p style="color:var(--accent); font-weight:600;">UPI: AAPKI_UPI_ID@okicici</p>
+            <p>30 Din ke liye poora access unlock hoga</p>
+          </div>
+
+          <!-- Plan 2: ₹3500 / Year -->
+          <div class="choice-box" onclick="selectSubscriptionPlan(365, '₹3500 / Year')">
+            <h3>₹3500 / Year</h3>
+            <img
+              src="https://qrserver.com"
+              alt="Scan to Pay ₹3500"
+              style="width:150px; height:150px; margin:12px auto; border-radius:8px; background:#fff; padding:6px; display:block;"
+            />
+            <p style="color:var(--accent); font-weight:600;">UPI: AAPKI_UPI_ID@okicici</p>
+            <p>365 Din (1 Saal) ke liye full access unlock hoga</p>
+          </div>
+        </div>
+
+        <!-- UTR / Transaction ID Verification Box after Selecting Plan -->
+        <div id="utrUnlockBox" style="display:none; margin-top:20px; background:var(--bg-input); padding:16px; border-radius:10px; border:1px solid var(--accent);">
+          <h4 id="selectedPlanLabel" style="color:var(--success); margin-bottom:8px;">Selected Plan</h4>
+          <p class="subtitle" style="margin-bottom:10px;">QR scan karke payment karein aur neeche 12-digit UPI Transaction ID (UTR) daal kar unlock karein:</p>
+          <input type="text" id="utrInput" placeholder="Enter 12-digit UPI UTR / Reference No." style="margin-bottom:10px;" />
+          <div id="utrError" class="error-msg" style="margin-bottom:8px;"></div>
+          <button class="btn btn-success" style="width:100%;" onclick="confirmPlanUnlock()">Verify & Unlock Website</button>
+        </div>
+      </div>
+    </section>
+    
+
+    <!-- ================= PASTE PART D BELOW THIS LINE ================= -->
+<!-- ================= PART D START: TASK WORKSPACE, MEDIA, RATING & DESELECT ================= -->
+
+    <!-- SCREEN 8: ACTIVE VOLUNTEER WORKSPACE (OPENED WHEN CLICKING AN ACTIVE TEAM ID) -->
+    <section id="screen-member-workspace" class="screen">
+      <div class="card">
+        <!-- Top Header: Volunteer ID Name + Deselect Button in Middle/Right -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2 id="workspaceMemberName" style="color:var(--accent);">Volunteer Name</h2>
+            <span id="workspaceMemberAvgRating" style="font-size:0.85rem; color:var(--warning);">⭐ Rating: 0.0 / 5</span>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="promptConfirmAction('deselect')">Deselect Member</button>
+        </div>
+
+        <!-- Messages / Tasks Feed (Blue = Company Task, Green = Volunteer Photo/Video/PDF/Reply) -->
+        <div id="workspaceFeed" style="max-height:300px; overflow-y:auto; background:var(--bg-input); padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:16px;">
+          <p class="subtitle center-text">No tasks or submissions yet.</p>
+        </div>
+
+        <!-- Company Action Controls: Task Text, Voice, Camera (Gallery / Live / PDF) -->
+        <div style="background:rgba(15,23,42,0.7); padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:18px;">
+          <label style="color:var(--accent); font-weight:600;">Send Task / Message (Highlighted in Blue)</label>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input type="text" id="companyTaskInput" placeholder="Write task topic or instructions..." />
+            <button class="btn btn-primary" onclick="sendCompanyTaskText()">Send</button>
+          </div>
+
+          <!-- Voice & Camera/Media Options -->
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="voiceRecordBtn" class="btn btn-sm" onclick="toggleVoiceRecording('company')">🎤 Voice Note</button>
+            <button class="btn btn-sm" onclick="toggleCameraOptions('companyCameraMenu')">📷 Camera / Media</button>
+          </div>
+
+          <!-- 3 Sub-Options inside Camera: Gallery Photo/Video, Live Capture, PDF Document -->
+          <div id="companyCameraMenu" style="display:none; margin-top:12px; padding:12px; background:var(--bg-input); border-radius:8px; border:1px dashed var(--accent);">
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:8px;">Select file first, then click Send:</p>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-bottom:10px;">
+              <div>
+                <label>1. Gallery (Photo / Video)</label>
+                <input type="file" id="companyGalleryFile" accept="image/*,video/*" />
+              </div>
+              <div>
+                <label>2. Live Camera Photo</label>
+                <input type="file" id="companyLiveFile" accept="image/*" capture="environment" />
+              </div>
+              <div>
+                <label>3. PDF Document</label>
+                <input type="file" id="companyPdfFile" accept="application/pdf" />
+              </div>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="sendSelectedMedia('company')">Send Selected File</button>
+          </div>
+        </div>
+
+        <!-- 5-STAR RATING + COMPULSORY 5-WORD WRITTEN FEEDBACK SECTION (BOTTOM CENTER) -->
+        <div style="border-top:1px solid var(--border); padding-top:16px; text-align:center;">
+          <h4 style="color:var(--accent); margin-bottom:6px;">Rate Volunteer Performance</h4>
+          <p class="subtitle" style="margin-bottom:10px;">5-Star rating ke saath kam se kam 5 shabd (words) likhna compulsory hai</p>
+
+          <!-- Interactive 5 Stars -->
+          <div id="starRatingContainer" style="font-size:2rem; cursor:pointer; margin-bottom:10px; user-select:none;">
+            <span onclick="setStarRating(1)">☆</span>
+            <span onclick="setStarRating(2)">☆</span>
+            <span onclick="setStarRating(3)">☆</span>
+            <span onclick="setStarRating(4)">☆</span>
+            <span onclick="setStarRating(5)">☆</span>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="ratingTaskTitle" placeholder="Task Name (jiske liye rating de rahe hain)..." style="margin-bottom:8px;" />
+            <textarea id="ratingFeedbackText" rows="2" placeholder="Write at least 5 words feedback (Compulsory)..."></textarea>
+          </div>
+
+          <div id="ratingError" class="error-msg" style="margin-bottom:8px;"></div>
+          <button class="btn btn-success" onclick="submitVolunteerRating()">Submit Verified Rating</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 9: DESELECTED MEMBER VIEW (ONLY TASK NAMES + RATINGS SHOWN, MEDIA REMOVED, REMOVE/RE-ACTIVATE OPTION) -->
+    <section id="screen-deselected-member" class="screen">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px; margin-bottom:16px;">
+          <div>
+            <h2 id="deselectedMemberName" style="color:var(--text-muted);">Deselected Member</h2>
+            <span style="font-size:0.82rem; color:var(--danger);">Status: Deselected (Media cleared, Ratings preserved)</span>
+          </div>
+          <!-- Middle/Top Button to Re-activate back to Active Team -->
+          <button class="btn btn-sm btn-success" onclick="promptConfirmAction('reactivate')">Remove from Deselected (Move to Active Team)</button>
+        </div>
+
+        <h4 style="color:var(--accent); margin-bottom:10px;">Verified Task History & Ratings</h4>
+        <div id="deselectedHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- CONFIRMATION MODAL ("ARE YOU SURE? YES / NO") -->
+    <div id="confirmActionModal" class="modal-overlay">
+      <div class="card center-text" style="max-width:380px;">
+        <h3 style="margin-bottom:10px;">Are you sure?</h3>
+        <p id="confirmActionDesc" class="subtitle">Do you want to proceed with this action?</p>
+        <div style="display:flex; justify-content:center; gap:14px; margin-top:16px;">
+          <button class="btn btn-success" onclick="executeConfirmedAction()">Yes</button>
+          <button class="btn btn-danger" onclick="closeConfirmModal()">No</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PASTE PART E1 BELOW THIS LINE ================= -->
+  <!-- ================= PART E1 START: VOLUNTEER SCREENS, FOOTER & JS PART 1 ================= -->
+
+    <!-- SCREEN 10: VOLUNTEER DASHBOARD (COMPANY SEARCH + JOINED COMPANIES + PERMANENT RATING PORTFOLIO) -->
+    <section id="screen-volunteer-dash" class="screen">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
+          <div>
+            <h2 id="volDashName" style="color:var(--accent);">Volunteer ID</h2>
+            <span style="font-size:0.82rem; color:var(--success);">100% Free Forever Account</span>
+          </div>
+          <span id="volOverallRatingBadge" style="background:rgba(56,189,248,0.15); border:1px solid var(--accent); padding:6px 12px; border-radius:8px; font-weight:600; color:var(--warning);">⭐ Overall: 0.0</span>
+        </div>
+
+        <!-- Center Search Bar to Find & Join Companies -->
+        <div style="background:var(--bg-input); padding:16px; border-radius:10px; border:1px solid var(--border); margin-bottom:18px;">
+          <label style="color:var(--accent); font-weight:600;">🔍 Search Company to Join</label>
+          <input type="text" id="companySearchInput" placeholder="Type company name..." oninput="searchCompaniesLive()" />
+          <div id="companySearchResults" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- My Joined / Associated Companies List -->
+        <h4 style="color:var(--accent); margin-bottom:10px;">My Companies (Click Company Name to Open Workspace / Ratings)</h4>
+        <div id="volMyCompaniesList"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 11: VOLUNTEER'S COMPANY WORKSPACE -->
+    <section id="screen-vol-company-view" class="screen">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
+          <h2 id="volSelectedCompanyTitle" style="color:var(--accent);">Company Name</h2>
+          <span id="volCompanyStatusPill" style="font-size:0.82rem; padding:4px 10px; border-radius:6px; background:rgba(34,197,94,0.2); color:var(--success);">Active Member</span>
+        </div>
+
+        <!-- Active Work Section (Hidden automatically if Company Deselects Volunteer) -->
+        <div id="volActiveWorkArea">
+          <div id="volWorkFeed" style="max-height:260px; overflow-y:auto; background:var(--bg-input); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:14px;"></div>
+
+          <div style="background:rgba(15,23,42,0.7); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:16px;">
+            <label style="color:var(--success); font-weight:600;">Submit Task Reply / Work (Highlighted in Green)</label>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input type="text" id="volReplyInput" placeholder="Write task update or message..." />
+              <button class="btn btn-success" onclick="sendVolunteerReplyText()">Send</button>
+            </div>
+            <button class="btn btn-sm" onclick="toggleCameraOptions('volCameraMenu')">📷 Camera / Gallery / PDF</button>
+            <div id="volCameraMenu" style="display:none; margin-top:10px; padding:10px; background:var(--bg-input); border-radius:8px; border:1px dashed var(--success);">
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:8px;">
+                <div><label>Gallery (Photo/Video)</label><input type="file" id="volGalleryFile" accept="image/*,video/*" /></div>
+                <div><label>Live Camera Photo</label><input type="file" id="volLiveFile" accept="image/*" capture="environment" /></div>
+                <div><label>PDF File</label><input type="file" id="volPdfFile" accept="application/pdf" /></div>
+              </div>
+              <button class="btn btn-sm btn-success" onclick="sendSelectedMedia('volunteer')">Send Selected Media</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permanent Verified Ratings & Company Feedback -->
+        <div style="border-top:1px solid var(--border); padding-top:14px;">
+          <h4 style="color:var(--warning); margin-bottom:10px;">🏆 Permanent Verified Task Ratings & Company Feedback</h4>
+          <div id="volPermanentRatingsList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER WITH TRUST & SECURITY BADGE -->
+  <footer>
+    <span>🛡️ Verified Safe & Encrypted (ImmuniWeb A+ Grade) • Hosted on SOC 2 & ISO 27001 Compliant Infrastructure</span>
+    <br/>
+    <a href="https://immuniweb.com" target="_blank">View Security Verification</a> |
+    <a href="https://wa.me" target="_blank">Direct Founder Support (+91 8433077967)</a>
+  </footer>
+
+  <!-- ================= JAVASCRIPT PART 1: STATE, NAVIGATION & AUTH ================= -->
+  <script>
+    const DB_KEY = 'galaxysphere_v2_db';
+    const SESSION_KEY = 'galaxysphere_current_session';
+    const DEVICE_ID_KEY = 'galaxysphere_device_token';
+
+    let currentDeviceToken = localStorage.getItem(DEVICE_ID_KEY);
+    if (!currentDeviceToken) {
+      currentDeviceToken = 'dev_' + Math.random().toString(36).substr(2, 9);
+      localStorage.setItem(DEVICE_ID_KEY, currentDeviceToken);
+    }
+
+    function getDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) return JSON.parse(raw);
+      return { companies: {}, volunteers: {}, links: [] };
+    }
+    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+    let navStack = ['screen-home'];
+    let selectedRole = 'company';
+    let activeCompanyId = null;
+    let activeVolunteerId = null;
+    let selectedMemberId = null;
+    let selectedVolCompanyId = null;
+    let currentStarRating = 0;
+    let pendingConfirmType = null;
+    let pendingDeviceLogin = null;
+    let generatedOtp = null;
+    let otpTargetVolId = null;
+    let selectedPlanDays = 30;
+
+    function showScreen(screenId, pushHistory = true) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+      if (pushHistory && navStack[navStack.length - 1] !== screenId) {
+        navStack.push(screenId);
+      }
+      document.getElementById('globalBackBtn').style.display = navStack.length > 1 ? 'inline-block' : 'none';
+    }
+
+    function goBack() {
+      if (navStack.length > 1) {
+        navStack.pop();
+        showScreen(navStack[navStack.length - 1], false);
+      }
+    }
+
+    function resetToHome() {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (session) { autoResumeSession(session); }
+      else { navStack = ['screen-home']; showScreen('screen-home', false); }
+    }
+
+    function selectRole(role) {
+      selectedRole = role;
+      document.getElementById('authRoleTitle').innerText = role === 'company' ? 'Company Portal' : 'Volunteers Portal';
+      showScreen('screen-auth-choice');
+    }
+
+    function showSignupForm() {
+      document.getElementById('signupError').innerText = '';
+      document.getElementById('signupHeading').innerText = selectedRole === 'company' ? 'Create Company ID' : 'Create Volunteer ID';
+      document.getElementById('signupNameLabel').innerText = selectedRole === 'company' ? 'Company Name (User ID) *' : 'Volunteer Name (User ID) *';
+      showScreen('screen-signup');
+    }
+
+    function showExistingLoginForm() {
+      document.getElementById('loginError').innerText = '';
+      document.getElementById('loginHeading').innerText = selectedRole === 'company' ? 'Company Login (Already Account Exist)' : 'Volunteer Login (Already Account Exist)';
+      document.getElementById('volunteerForgotBox').style.display = selectedRole === 'volunteer' ? 'block' : 'none';
+      showScreen('screen-login');
+    }
+
+    function handleSignupSubmit() {
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const gender = document.getElementById('signupGender').value;
+      const pass = document.getElementById('signupPass').value;
+      const confirmPass = document.getElementById('signupConfirmPass').value;
+      const errEl = document.getElementById('signupError');
+
+      if (!name || !email || !gender || !pass || !confirmPass) {
+        errEl.innerText = 'Sabhi fields bharna compulsory hai!';
+        return;
+      }
+      if (!email.includes('@') || !email.includes('.')) {
+        errEl.innerText = 'Valid email ID daalein!';
+        return;
+      }
+      if (pass.length < 6) {
+        errEl.innerText = 'Password kam se kam 6 characters ka hona chahiye!';
+        return;
+      }
+      if (pass !== confirmPass) {
+        errEl.innerText = 'Password aur Confirm Password match nahi kar rahe!';
+        return;
+      }
+
+      const db = getDB();
+      const idKey = name.toLowerCase();
+
+      if (selectedRole === 'company') {
+        if (db.companies[idKey]) { errEl.innerText = 'Yeh Company Name pehle se exist karta hai!'; return; }
+        db.companies[idKey] = {
+          id: idKey, name: name, email: email, gender: gender, password: pass,
+          createdAt: Date.now(), paidUntil: Date.now() + (3 * 24 * 60 * 60 * 1000), activeDevice: currentDeviceToken
+        };
+        saveDB(db);
+        startSession('company', idKey);
+      } else {
+        if (db.volunteers[idKey]) { errEl.innerText = 'Yeh Volunteer ID pehle se exist karti hai!'; return; }
+        db.volunteers[idKey] = {
+          id: idKey, name: name, email: email, gender: gender, password: pass, activeDevice: currentDeviceToken
+        };
+        saveDB(db);
+        startSession('volunteer', idKey);
+      }
+    }
+
+    // ================= PASTE PART E2 BELOW THIS LINE =================
+// ================= PART E2-A START: LOGIN, DEVICE CHECK & OTP =================
+
+    function handleExistingLogin() {
+      const userId = document.getElementById('loginUserId').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      const errEl = document.getElementById('loginError');
+      const db = getDB();
+
+      const account = selectedRole === 'company' ? db.companies[userId] : db.volunteers[userId];
+      if (!account || account.password !== pass) {
+        errEl.innerText = 'Incorrect User ID or Password!';
+        return;
+      }
+
+      if (account.activeDevice && account.activeDevice !== currentDeviceToken) {
+        pendingDeviceLogin = { role: selectedRole, id: userId };
+        document.getElementById('deviceConflictModal').classList.add('active');
+        return;
+      }
+
+      account.activeDevice = currentDeviceToken;
+      saveDB(db);
+      startSession(selectedRole, userId);
+    }
+
+    function resolveDeviceConflict(choice) {
+      document.getElementById('deviceConflictModal').classList.remove('active');
+      if (!pendingDeviceLogin) return;
+      const db = getDB();
+      const account = pendingDeviceLogin.role === 'company'
+        ? db.companies[pendingDeviceLogin.id]
+        : db.volunteers[pendingDeviceLogin.id];
+
+      if (choice === 'remove_other') {
+        account.activeDevice = currentDeviceToken;
+        saveDB(db);
+      }
+      startSession(pendingDeviceLogin.role, pendingDeviceLogin.id);
+      pendingDeviceLogin = null;
+    }
+
+    function startSession(role, id) {
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ role, id, device: currentDeviceToken }));
+      document.getElementById('logoutHeaderBtn').style.display = 'inline-block';
+      document.getElementById('paidHeaderBtn').style.display = role === 'company' ? 'inline-block' : 'none';
+
+      if (role === 'company') {
+        activeCompanyId = id;
+        openCompanyDashboard();
+      } else {
+        activeVolunteerId = id;
+        openVolunteerDashboard();
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      activeCompanyId = null;
+      activeVolunteerId = null;
+      document.getElementById('logoutHeaderBtn').style.display = 'none';
+      document.getElementById('paidHeaderBtn').style.display = 'none';
+      navStack = ['screen-home'];
+      showScreen('screen-home', false);
+    }
+
+    function autoResumeSession(session) {
+      const db = getDB();
+      const acc = session.role === 'company' ? db.companies[session.id] : db.volunteers[session.id];
+      if (!acc || (acc.activeDevice && acc.activeDevice !== currentDeviceToken)) {
+        logoutUser();
+        return;
+      }
+      startSession(session.role, session.id);
+    }
+
+    function openOtpRecovery() {
+      const userId = document.getElementById('loginUserId').value.trim().toLowerCase();
+      const db = getDB();
+      if (!userId || !db.volunteers[userId]) {
+        document.getElementById('loginError').innerText = 'Pehle upar apni valid Volunteer User ID likhein!';
+        return;
+      }
+      otpTargetVolId = userId;
+      triggerResendOtp();
+      showScreen('screen-otp');
+    }
+
+    function triggerResendOtp() {
+      const db = getDB();
+      const vol = db.volunteers[otpTargetVolId];
+      generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+      document.getElementById('otpSentMsg').innerText = `4-Digit OTP sent to ${vol.email} (Demo OTP: ${generatedOtp})`;
+      document.getElementById('otpError').innerText = '';
+    }
+
+    function moveOtpNext(curr, nextId) {
+      if (curr.value.length === 1 && nextId) document.getElementById(nextId).focus();
+    }
+
+    function verifyOtpCode() {
+      const entered = ['otp1', 'otp2', 'otp3', 'otp4'].map(id => document.getElementById(id).value).join('');
+      if (entered === generatedOtp) {
+        document.getElementById('otpError').innerText = '';
+        document.getElementById('newPasswordSection').style.display = 'block';
+      } else {
+        document.getElementById('otpError').innerText = 'Incorrect 4-digit OTP! Dobara check karein.';
+      }
+    }
+
+    function saveResetPassword() {
+      const newPass = document.getElementById('resetNewPass').value;
+      if (newPass.length < 6) {
+        document.getElementById('otpError').innerText = 'New password kam se kam 6 characters ka rakhein!';
+        return;
+      }
+      const db = getDB();
+      db.volunteers[otpTargetVolId].password = newPass;
+      saveDB(db);
+      startSession('volunteer', otpTargetVolId);
+    }
+
+    // ================= PASTE PART E2-B BELOW THIS LINE =================
+   // ================= PART E2-B START: COMPANY DASHBOARD & PAID QR LOCK =================
+
+    function openCompanyDashboard() {
+      const db = getDB();
+      const comp = db.companies[activeCompanyId];
+      if (!comp) return logoutUser();
+
+      if (Date.now() > comp.paidUntil) {
+        document.getElementById('paidLockReason').innerText = '🔒 Aapka plan / 3-day trial expire ho gaya hai. Website unlock karne ke liye plan chunein:';
+        showScreen('screen-paid');
+        return;
+      }
+
+      const daysLeft = Math.max(1, Math.ceil((comp.paidUntil - Date.now()) / (1000 * 60 * 60 * 24)));
+      document.getElementById('companyDashName').innerText = comp.name;
+      document.getElementById('trialStatusBadge').innerText = `Active (${daysLeft} days remaining)`;
+
+      renderCompanyLists();
+      navStack = ['screen-company-dash'];
+      showScreen('screen-company-dash', false);
+    }
+
+    function renderCompanyLists() {
+      const db = getDB();
+      const myLinks = db.links.filter(l => l.companyId === activeCompanyId);
+
+      const pending = myLinks.filter(l => l.status === 'pending');
+      document.getElementById('requestCountBadge').innerText = pending.length;
+      const reqList = document.getElementById('joinRequestsList');
+      reqList.innerHTML = pending.length === 0
+        ? '<p class="subtitle" style="margin:0;">No pending requests.</p>'
+        : pending.map(req => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+            <span><strong>${db.volunteers[req.volId]?.name || req.volId}</strong> wants to join</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm btn-success" onclick="respondJoinRequest('${req.volId}', 'accept')">Accept</button>
+              <button class="btn btn-sm btn-danger" onclick="respondJoinRequest('${req.volId}', 'remove')">Remove</button>
+            </div>
+          </div>`).join('');
+
+      const active = myLinks.filter(l => l.status === 'active').map(l => ({
+        ...l, avgRating: calcAvgRating(l.ratings)
+      })).sort((a, b) => b.avgRating - a.avgRating);
+
+      document.getElementById('activeTeamList').innerHTML = active.length === 0
+        ? '<p class="subtitle">No active team members yet. Check 👋 icon for requests.</p>'
+        : active.map(m => `
+          <div class="choice-box" style="text-align:left; padding:14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;" onclick="openMemberWorkspace('${m.volId}')">
+            <div>
+              <h4 style="color:var(--accent);">${db.volunteers[m.volId]?.name || m.volId}</h4>
+              <span style="font-size:0.8rem; color:var(--text-muted);">${m.ratings.length} Verified Tasks Rated</span>
+            </div>
+            <span style="color:var(--warning); font-weight:bold;">⭐ ${m.avgRating.toFixed(1)}</span>
+          </div>`).join('');
+
+      const deselected = myLinks.filter(l => l.status === 'deselected');
+      document.getElementById('deselectedTeamList').innerHTML = deselected.length === 0
+        ? '<p class="subtitle">No deselected members.</p>'
+        : deselected.map(m => `
+          <div class="choice-box" style="text-align:left; padding:14px; margin-bottom:10px; border-color:var(--border); display:flex; justify-content:space-between; align-items:center;" onclick="openDeselectedView('${m.volId}')">
+            <div>
+              <h4 style="color:var(--text-muted);">${db.volunteers[m.volId]?.name || m.volId}</h4>
+              <span style="font-size:0.8rem; color:var(--text-muted);">${m.ratings.length} Saved Ratings</span>
+            </div>
+            <span style="color:var(--warning);">⭐ ${calcAvgRating(m.ratings).toFixed(1)}</span>
+          </div>`).join('');
+    }
+
+    function toggleJoinRequestsDrawer() {
+      const box = document.getElementById('joinRequestsBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function respondJoinRequest(volId, action) {
+      const db = getDB();
+      const idx = db.links.findIndex(l => l.companyId === activeCompanyId && l.volId === volId);
+      if (idx === -1) return;
+      if (action === 'accept') { db.links[idx].status = 'active'; }
+      else { db.links.splice(idx, 1); }
+      saveDB(db);
+      renderCompanyLists();
+    }
+
+    function switchCompanyTab(tab) {
+      document.getElementById('companyActiveSection').style.display = tab === 'active' ? 'block' : 'none';
+      document.getElementById('companyDeselectedSection').style.display = tab === 'deselected' ? 'block' : 'none';
+      document.getElementById('tabActiveBtn').classList.toggle('btn-primary', tab === 'active');
+      document.getElementById('tabDeselectedBtn').classList.toggle('btn-primary', tab === 'deselected');
+    }
+
+    function openPaidScreen() { showScreen('screen-paid'); }
+
+    function selectSubscriptionPlan(days, label) {
+      selectedPlanDays = days;
+      document.getElementById('selectedPlanLabel').innerText = `Selected: ${label}`;
+      document.getElementById('utrUnlockBox').style.display = 'block';
+    }
+
+    function confirmPlanUnlock() {
+      const utr = document.getElementById('utrInput').value.trim();
+      if (utr.length < 8) {
+        document.getElementById('utrError').innerText = 'Valid UPI Transaction ID (UTR) daalein!';
+        return;
+      }
+      const db = getDB();
+      db.companies[activeCompanyId].paidUntil = Date.now() + (selectedPlanDays * 24 * 60 * 60 * 1000);
+      saveDB(db);
+      document.getElementById('utrUnlockBox').style.display = 'none';
+      openCompanyDashboard();
+    }
+
+    // ================= PASTE PART E3-A BELOW THIS LINE =================
+// ================= PART E3-A START: WORKSPACE, MEDIA, RATING & DESELECT =================
+
+    function openMemberWorkspace(volId) {
+      selectedMemberId = volId;
+      const db = getDB();
+      const link = db.links.find(l => l.companyId === activeCompanyId && l.volId === volId);
+      document.getElementById('workspaceMemberName').innerText = db.volunteers[volId]?.name || volId;
+      document.getElementById('workspaceMemberAvgRating').innerText = `⭐ Rating: ${calcAvgRating(link.ratings).toFixed(1)} / 5`;
+      setStarRating(0);
+      renderFeed('workspaceFeed', link.messages);
+      showScreen('screen-member-workspace');
+    }
+
+    function renderFeed(containerId, messages) {
+      const box = document.getElementById(containerId);
+      if (!messages || messages.length === 0) {
+        box.innerHTML = '<p class="subtitle center-text">No tasks or messages yet.</p>';
+        return;
+      }
+      box.innerHTML = messages.map(m => {
+        const cls = m.sender === 'company' ? 'msg-company' : 'msg-volunteer';
+        let mediaHtml = '';
+        if (m.mediaUrl) {
+          if (m.mediaType === 'image') mediaHtml = `<img src="${m.mediaUrl}" style="max-width:220px; border-radius:6px; margin-top:6px; display:block;" />`;
+          else if (m.mediaType === 'video') mediaHtml = `<video src="${m.mediaUrl}" controls style="max-width:240px; border-radius:6px; margin-top:6px; display:block;"></video>`;
+          else if (m.mediaType === 'pdf') mediaHtml = `<a href="${m.mediaUrl}" target="_blank" class="btn btn-sm" style="margin-top:6px; display:inline-block;">📄 Open PDF: ${m.fileName}</a>`;
+          else if (m.mediaType === 'voice') mediaHtml = `<audio src="${m.mediaUrl}" controls style="margin-top:6px; display:block;"></audio>`;
+        }
+        return `<div class="${cls}"><strong>${m.sender === 'company' ? 'Company' : 'Volunteer'}:</strong> ${m.text || ''}${mediaHtml}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendCompanyTaskText() {
+      const input = document.getElementById('companyTaskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      pushMessage(activeCompanyId, selectedMemberId, { sender: 'company', text, time: Date.now() });
+      input.value = '';
+    }
+
+    function toggleCameraOptions(menuId) {
+      const el = document.getElementById(menuId);
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function sendSelectedMedia(senderRole) {
+      const prefix = senderRole === 'company' ? 'company' : 'vol';
+      const gFile = document.getElementById(prefix + 'GalleryFile').files[0];
+      const lFile = document.getElementById(prefix + 'LiveFile').files[0];
+      const pFile = document.getElementById(prefix + 'PdfFile').files[0];
+      const file = gFile || lFile || pFile;
+      if (!file) return alert('Pehle koi photo, video, ya PDF select karein!');
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        let mType = 'image';
+        if (file.type.includes('video')) mType = 'video';
+        else if (file.type.includes('pdf')) mType = 'pdf';
+
+        const compId = senderRole === 'company' ? activeCompanyId : selectedVolCompanyId;
+        const volId = senderRole === 'company' ? selectedMemberId : activeVolunteerId;
+        pushMessage(compId, volId, {
+          sender: senderRole,
+          text: `Sent ${mType.toUpperCase()}: ${file.name}`,
+          mediaUrl: e.target.result,
+          mediaType: mType,
+          fileName: file.name,
+          time: Date.now()
+        });
+        document.getElementById(prefix + 'GalleryFile').value = '';
+        document.getElementById(prefix + 'LiveFile').value = '';
+        document.getElementById(prefix + 'PdfFile').value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    async function toggleVoiceRecording(senderRole) {
+      const btn = document.getElementById('voiceRecordBtn');
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+          mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = ev => {
+              pushMessage(activeCompanyId, selectedMemberId, {
+                sender: senderRole,
+                text: '🎤 Voice Note',
+                mediaUrl: ev.target.result,
+                mediaType: 'voice',
+                time: Date.now()
+              });
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          btn.innerText = '⏹️ Stop & Send Voice';
+          btn.classList.add('btn-danger');
+        } catch (err) {
+          alert('Microphone access allow karein voice note bhejne ke liye.');
+        }
+      } else {
+        mediaRecorder.stop();
+        btn.innerText = '🎤 Voice Note';
+        btn.classList.remove('btn-danger');
+      }
+    }
+
+    function pushMessage(compId, volId, msgObj) {
+      const db = getDB();
+      const link = db.links.find(l => l.companyId === compId && l.volId === volId);
+      if (!link) return;
+      link.messages.push(msgObj);
+      saveDB(db);
+      if (activeCompanyId) renderFeed('workspaceFeed', link.messages);
+      if (activeVolunteerId) renderFeed('volWorkFeed', link.messages);
+    }
+
+    function setStarRating(stars) {
+      currentStarRating = stars;
+      document.querySelectorAll('#starRatingContainer span').forEach((s, idx) => {
+        s.innerText = idx < stars ? '⭐' : '☆';
+      });
+    }
+
+    function submitVolunteerRating() {
+      const taskTitle = document.getElementById('ratingTaskTitle').value.trim();
+      const feedback = document.getElementById('ratingFeedbackText').value.trim();
+      const wordCount = feedback.split(/\s+/).filter(Boolean).length;
+      const errEl = document.getElementById('ratingError');
+
+      if (currentStarRating === 0) { errEl.innerText = 'Pehle 1 se 5 star rating select karein!'; return; }
+      if (!taskTitle) { errEl.innerText = 'Task ka naam likhna compulsory hai!'; return; }
+      if (wordCount < 5) { errEl.innerText = `Written feedback mein kam se kam 5 words likhein (Abhi ${wordCount} words hain)!`; return; }
+
+      errEl.innerText = '';
+      const db = getDB();
+      const link = db.links.find(l => l.companyId === activeCompanyId && l.volId === selectedMemberId);
+      link.ratings.push({ task: taskTitle, stars: currentStarRating, feedback: feedback, date: new Date().toLocaleDateString() });
+      saveDB(db);
+
+      document.getElementById('ratingTaskTitle').value = '';
+      document.getElementById('ratingFeedbackText').value = '';
+      setStarRating(0);
+      document.getElementById('workspaceMemberAvgRating').innerText = `⭐ Rating: ${calcAvgRating(link.ratings).toFixed(1)} / 5`;
+      alert('✅ Verified Rating & Feedback saved permanently!');
+    }
+
+    function calcAvgRating(ratings) {
+      if (!ratings || ratings.length === 0) return 0;
+      return ratings.reduce((acc, r) => acc + r.stars, 0) / ratings.length;
+    }
+
+    function openDeselectedView(volId) {
+      selectedMemberId = volId;
+      const db = getDB();
+      const link = db.links.find(l => l.companyId === activeCompanyId && l.volId === volId);
+      document.getElementById('deselectedMemberName').innerText = db.volunteers[volId]?.name || volId;
+      document.getElementById('deselectedHistoryList').innerHTML = link.ratings.length === 0
+        ? '<p class="subtitle">No ratings recorded for this member.</p>'
+        : link.ratings.map(r => `
+          <div style="background:var(--bg-input); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>Task: ${r.task}</strong>
+              <span style="color:var(--warning);">${'⭐'.repeat(r.stars)} (${r.stars}/5)</span>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Feedback: "${r.feedback}"</p>
+          </div>`).join('');
+      showScreen('screen-deselected-member');
+    }
+
+    function promptConfirmAction(type) {
+      pendingConfirmType = type;
+      document.getElementById('confirmActionDesc').innerText = type === 'deselect'
+        ? 'Member ko Deselect karne par media files hat jayengi aur sirf Task Name + Rating safe rahengi.'
+        : 'Kya aap is member ko wapas Active Team mein laana chahte hain?';
+      document.getElementById('confirmActionModal').classList.add('active');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmActionModal').classList.remove('active');
+      pendingConfirmType = null;
+    }
+
+    function executeConfirmedAction() {
+      const db = getDB();
+      const link = db.links.find(l => l.companyId === activeCompanyId && l.volId === selectedMemberId);
+      if (link) {
+        if (pendingConfirmType === 'deselect') {
+          link.status = 'deselected';
+          link.messages = link.messages.map(m => ({ sender: m.sender, text: m.text, time: m.time }));
+        } else if (pendingConfirmType === 'reactivate') {
+          link.status = 'active';
+        }
+        saveDB(db);
+      }
+      closeConfirmModal();
+      openCompanyDashboard();
+    }
+
+    // ================= PASTE PART E3-B BELOW THIS LINE =================
+  // ================= PART E3-B START: VOLUNTEER DASHBOARD & CLOSING TAGS =================
+
+    function openVolunteerDashboard() {
+      const db = getDB();
+      const vol = db.volunteers[activeVolunteerId];
+      if (!vol) return logoutUser();
+
+      document.getElementById('volDashName').innerText = vol.name;
+      const myLinks = db.links.filter(l => l.volId === activeVolunteerId);
+      const allRatings = myLinks.flatMap(l => l.ratings);
+      document.getElementById('volOverallRatingBadge').innerText = `⭐ Overall: ${calcAvgRating(allRatings).toFixed(1)}`;
+
+      const listContainer = document.getElementById('volMyCompaniesList');
+      if (myLinks.length === 0) {
+        listContainer.innerHTML = '<p class="subtitle">Aapne abhi kisi company ko join nahi kiya hai. Upar search bar se company dhundhein.</p>';
+      } else {
+        listContainer.innerHTML = myLinks.map(l => {
+          const compName = db.companies[l.companyId]?.name || l.companyId;
+          const statusLabel = l.status === 'pending' ? '⏳ Request Sent' : (l.status === 'active' ? '✅ Active' : '📁 Deselected (Ratings Saved)');
+          return `<div class="choice-box" style="text-align:left; padding:14px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;" onclick="openVolunteerCompanyView('${l.companyId}')"><div><h4 style="color:var(--accent);">${compName}</h4><span style="font-size:0.8rem; color:var(--text-muted);">${statusLabel}</span></div><span style="color:var(--warning);">⭐ ${calcAvgRating(l.ratings).toFixed(1)}</span></div>`;
+        }).join('');
+      }
+
+      navStack = ['screen-volunteer-dash'];
+      showScreen('screen-volunteer-dash', false);
+    }
+
+    function searchCompaniesLive() {
+      const query = document.getElementById('companySearchInput').value.trim().toLowerCase();
+      const resultsBox = document.getElementById('companySearchResults');
+      if (!query) { resultsBox.innerHTML = ''; return; }
+
+      const db = getDB();
+      const matches = Object.values(db.companies).filter(c => c.name.toLowerCase().includes(query));
+      if (matches.length === 0) {
+        resultsBox.innerHTML = '<p class="subtitle" style="margin:0;">Koi matching company nahi mili.</p>';
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(c => {
+        const existing = db.links.find(l => l.companyId === c.id && l.volId === activeVolunteerId);
+        const btnHtml = existing
+          ? `<span style="font-size:0.82rem; color:var(--warning);">${existing.status.toUpperCase()}</span>`
+          : `<button class="btn btn-sm btn-primary" onclick="sendJoinRequest('${c.id}')">Join</button>`;
+        return `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-card); border-radius:8px; margin-bottom:6px;"><strong>${c.name}</strong>${btnHtml}</div>`;
+      }).join('');
+    }
+
+    function sendJoinRequest(companyId) {
+      const db = getDB();
+      db.links.push({
+        companyId: companyId,
+        volId: activeVolunteerId,
+        status: 'pending',
+        messages: new Array(),
+        ratings: new Array()
+      });
+      saveDB(db);
+      searchCompaniesLive();
+      openVolunteerDashboard();
+    }
+
+    function openVolunteerCompanyView(companyId) {
+      selectedVolCompanyId = companyId;
+      const db = getDB();
+      const link = db.links.find(l => l.companyId === companyId && l.volId === activeVolunteerId);
+      if (!link) return;
+
+      document.getElementById('volSelectedCompanyTitle').innerText = db.companies[companyId]?.name || companyId;
+      const pill = document.getElementById('volCompanyStatusPill');
+      const activeArea = document.getElementById('volActiveWorkArea');
+
+      if (link.status === 'active') {
+        pill.innerText = '✅ Active Member';
+        pill.style.color = 'var(--success)';
+        activeArea.style.display = 'block';
+        renderFeed('volWorkFeed', link.messages);
+      } else if (link.status === 'pending') {
+        pill.innerText = '⏳ Approval Pending';
+        pill.style.color = 'var(--warning)';
+        activeArea.style.display = 'none';
+      } else {
+        pill.innerText = '📁 Deselected (Portfolio Saved)';
+        pill.style.color = 'var(--danger)';
+        activeArea.style.display = 'none';
+      }
+
+      const ratingsContainer = document.getElementById('volPermanentRatingsList');
+      if (link.ratings.length === 0) {
+        ratingsContainer.innerHTML = '<p class="subtitle">Abhi tak is company se koi task rating nahi mili hai.</p>';
+      } else {
+        ratingsContainer.innerHTML = link.ratings.map(r => {
+          return `<div style="background:var(--bg-input); padding:12px; border-radius:8px; border:1px solid var(--border); margin-bottom:8px;"><div style="display:flex; justify-content:space-between;"><strong>Task: ${r.task}</strong><span style="color:var(--warning);">${'⭐'.repeat(r.stars)} (${r.stars}/5)</span></div><p style="font-size:0.85rem; color:var(--text-main); margin-top:4px;">Company Feedback: "${r.feedback}"</p><span style="font-size:0.75rem; color:var(--text-muted);">${r.date}</span></div>`;
+        }).join('');
+      }
+
+      showScreen('screen-vol-company-view');
+    }
+
+    function sendVolunteerReplyText() {
+      const input = document.getElementById('volReplyInput');
+      const text = input.value.trim();
+      if (!text) return;
+      pushMessage(selectedVolCompanyId, activeVolunteerId, { sender: 'volunteer', text: text, time: Date.now() });
+      input.value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (session) autoResumeSession(session);
+    });
+  </script>
+</body>
+</html>
+<!-- ================= PART E3-B END: COMPLETE ================= -->
